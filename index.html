@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零點四七的餘震｜1999・集集記憶互動誌</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-ink: #141517;
+      --bg-concrete: #232528;
+      --paper-cream: #e8e2d5;
+      --paper-muted: #b5aea0;
+      --teal-faded: #5b7c7a;
+      --amber-torch: #d4964a;
+      --alert-rust: #a6533b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-ink);
+      color: var(--paper-cream);
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(91, 124, 122, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 35%, rgba(212, 150, 74, 0.08), transparent 50%),
+        var(--bg-ink);
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle vintage film grain overlay without blocking pointer events */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.045;
+      background-image:
+        radial-gradient(rgba(232, 226, 213, 0.7) 0.6px, transparent 0.6px),
+        radial-gradient(rgba(91, 124, 122, 0.5) 0.5px, transparent 0.5px);
+      background-size: 22px 22px, 31px 31px;
+      background-position: 0 0, 11px 17px;
+    }
+
+    /* Reduced motion override */
+    .reduced-motion *,
+    .reduced-motion *::before,
+    .reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.08ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auto-reduced-motion *,
+      .auto-reduced-motion *::before,
+      .auto-reduced-motion *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.08ms !important;
+      }
+    }
+
+    /* Motion-inspired state transitions */
+    .motion-card {
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 260ms ease,
+                  background-color 260ms ease,
+                  box-shadow 320ms ease;
+    }
+
+    .motion-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212, 150, 74, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .motion-btn {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 220ms ease,
+                  border-color 220ms ease;
+    }
+
+    .motion-btn:active {
+      transform: scale(0.97);
+    }
+
+    .motion-btn:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--amber-torch);
+      outline-offset: 3px;
+    }
+
+    @keyframes revealUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes charSwap {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-presence-swap {
+      animation: charSwap 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Flashlight beam in Hero */
+    .torch-beam {
+      background: radial-gradient(
+        ellipse 55% 45% at var(--torch-x, 55%) var(--torch-y, 42%),
+        rgba(212, 150, 74, 0.22) 0%,
+        rgba(91, 124, 122, 0.08) 38%,
+        rgba(20, 21, 23, 0.82) 78%,
+        rgba(20, 21, 23, 0.96) 100%
+      );
+      transition: background 180ms ease-out;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141517;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a4042;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5b7c7a;
+    }
+  </style>
+</head>
+<body class="auto-reduced-motion selection:bg-[#d4964a]/30 selection:text-[#e8e2d5]">
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Fixed Top Navigation & Scroll Progress -->
+  <header class="fixed top-0 left-0 right-0 z-50 border-b border-[#e8e2d5]/12 bg-[#141517]/88 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="#hero" class="flex items-center gap-2.5 text-left group">
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-[#d4964a] shadow-[0_0_12px_rgba(212,150,74,0.75)]"></span>
+        <div>
+          <div class="font-serif-tc text-sm font-bold tracking-wider text-[#e8e2d5] sm:text-base">
+            零點四七的餘震
+          </div>
+          <div class="font-mono-code text-[10px] tracking-widest text-[#b5aea0]">
+            1999.09.21 · 01:47 Jiji
+          </div>
+        </div>
+      </a>
+
+      <nav aria-label="主要區塊導覽" class="hidden lg:flex items-center gap-5 text-xs tracking-wider text-[#b5aea0]">
+        <a href="#hero" class="hover:text-[#e8e2d5] transition-colors">01 首頁</a>
+        <a href="#world" class="hover:text-[#e8e2d5] transition-colors">02 世界觀</a>
+        <a href="#characters" class="hover:text-[#e8e2d5] transition-colors">03 角色</a>
+        <a href="#story" class="hover:text-[#e8e2d5] transition-colors">04 故事</a>
+        <a href="#explore" class="hover:text-[#e8e2d5] transition-colors">05 3D 探索</a>
+        <a href="#ending" class="hover:text-[#e8e2d5] transition-colors">06 結尾</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="audioToggleBtn"
+          type="button"
+          aria-pressed="false"
+          class="motion-btn flex items-center gap-1.5 rounded-full border border-[#e8e2d5]/20 bg-[#232528]/80 px-3 py-1.5 text-xs text-[#e8e2d5] hover:border-[#d4964a]/70"
+        >
+          <span id="audioDot" class="h-1.5 w-1.5 rounded-full bg-[#b5aea0]"></span>
+          <span id="audioLabel">環境音：靜音</span>
+        </button>
+
+        <button
+          id="motionToggleBtn"
+          type="button"
+          aria-pressed="false"
+          class="motion-btn flex items-center gap-1.5 rounded-full border border-[#e8e2d5]/20 bg-[#232528]/80 px-3 py-1.5 text-xs text-[#e8e2d5] hover:border-[#5b7c7a]"
+        >
+          <span id="motionLabel">動態：完整</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="h-[2px] w-full bg-[#232528]" aria-hidden="true">
+      <div id="scrollProgressBar" class="h-full w-0 bg-gradient-to-r from-[#5b7c7a] via-[#d4964a] to-[#a6533b] transition-[width] duration-75"></div>
+    </div>
+  </header>
+
+  <main class="pt-16">
+    <!-- 01 HERO SECTION -->
+    <section id="hero" class="relative min-h-[92vh] flex items-center overflow-hidden border-b border-[#e8e2d5]/10">
+      <!-- Stylized SVG Architectural Backdrop -->
+      <svg class="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5b7c7a" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#232528" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+        <path d="M0 640 Q360 560 720 620 T1440 590 L1440 820 L0 820 Z" fill="#1d2023" />
+        <path d="M80 610 L260 470 L440 610 Z" fill="url(#roofGrad)" stroke="#b5aea0" stroke-opacity="0.25" />
+        <rect x="130" y="540" width="260" height="120" fill="#232528" stroke="#b5aea0" stroke-opacity="0.2" />
+        <!-- Railway tracks -->
+        <line x1="0" y1="705" x2="1440" y2="705" stroke="#b5aea0" stroke-opacity="0.25" stroke-width="2" />
+        <line x1="0" y1="720" x2="620" y2="720" stroke="#d4964a" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="18 10" />
+        <path d="M620 720 Q720 702 820 742 L1440 742" fill="none" stroke="#a6533b" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="8 8" />
+      </svg>
+
+      <div id="torchOverlay" class="torch-beam absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full border border-[#d4964a]/40 bg-[#232528]/80 px-3.5 py-1.5 text-xs tracking-widest text-[#d4964a]">
+              <span class="font-mono-code">1999.09.21 · 01:47:12</span>
+              <span>｜</span>
+              <span>南投集集・芮氏規模 7.3</span>
+            </div>
+
+            <h1 class="font-serif-tc text-4xl font-bold leading-tight tracking-wide text-[#e8e2d5] sm:text-6xl lg:text-7xl">
+              零點四七的餘震
+            </h1>
+
+            <p class="font-serif-tc text-lg text-[#5b7c7a] sm:text-2xl">
+              1999・集集記憶互動誌
+            </p>
+
+            <p class="max-w-2xl text-sm leading-relaxed text-[#e8e2d5]/85 sm:text-base">
+              午夜停電後，整座小鎮只剩手電筒的微光與遠方傳來的餘震。這不是一場追求刺激的災難遊戲，而是一段以克制插畫、捲動敘事與 3D 記憶模型重現的歷史見證——走進裂縫與守望之間，聽見那些不該被遺忘的聲音。
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a
+                href="#world"
+                class="motion-btn inline-flex items-center gap-2 rounded-lg bg-[#d4964a] px-6 py-3.5 text-sm font-semibold text-[#141517] shadow-lg hover:bg-[#e1a65c]"
+              >
+                <span>進入現場</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="#explore"
+                class="motion-btn inline-flex items-center gap-2 rounded-lg border border-[#e8e2d5]/25 bg-[#232528]/80 px-5 py-3.5 text-sm text-[#e8e2d5] hover:border-[#5b7c7a]"
+              >
+                <span>直接探索 3D 集集車站</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Vintage Seismograph / Memory Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20]/90 p-6 shadow-2xl backdrop-blur-sm">
+              <div class="flex items-center justify-between border-b border-[#e8e2d5]/10 pb-3">
+                <span class="font-mono-code text-xs uppercase tracking-widest text-[#b5aea0]">Archive Telemetry</span>
+                <span class="rounded bg-[#a6533b]/20 px-2 py-0.5 font-mono-code text-[11px] text-[#e39b85]">M 7.3</span>
+              </div>
+              <svg id="seismoSvg" viewBox="0 0 420 150" class="mt-4 w-full rounded-lg bg-[#141517] p-2" aria-label="復古地震波示意圖">
+                <line x1="0" y1="75" x2="420" y2="75" stroke="#5b7c7a" stroke-opacity="0.3" stroke-dasharray="4 4" />
+                <path
+                  d="M0 75 L70 75 L82 68 L94 82 L106 58 L118 98 L132 24 L146 128 L160 36 L174 114 L190 54 L206 94 L224 64 L244 86 L270 72 L305 78 L345 74 L420 75"
+                  fill="none"
+                  stroke="#d4964a"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-lg bg-[#232528]/70 p-3">
+                  <dt class="text-[11px] text-[#b5aea0]">震央位置</dt>
+                  <dd class="mt-1 font-serif-tc text-sm font-semibold text-[#e8e2d5]">集集斷層帶</dd>
+                </div>
+                <div class="rounded-lg bg-[#232528]/70 p-3">
+                  <dt class="text-[11px] text-[#b5aea0]">視覺語彙</dt>
+                  <dd class="mt-1 font-serif-tc text-sm font-semibold text-[#5b7c7a]">復古插畫</dd>
+                </div>
+                <div class="rounded-lg bg-[#232528]/70 p-3">
+                  <dt class="text-[11px] text-[#b5aea0]">體驗方式</dt>
+                  <dd class="mt-1 font-serif-tc text-sm font-semibold text-[#d4964a]">六幕＋3D</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 WORLD SECTION -->
+    <section id="world" class="border-b border-[#e8e2d5]/10 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal-item mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono-code text-xs tracking-widest text-[#5b7c7a]">02 / WORLD BUILDING</p>
+            <h2 class="mt-2 font-serif-tc text-3xl font-bold text-[#e8e2d5] sm:text-4xl">
+              世界觀與災區節點
+            </h2>
+          </div>
+          <p class="max-w-xl text-sm text-[#b5aea0]">
+            點擊下方三個代表性空間節點，檢視 1999 年 9 月 21 日深夜的地理脈絡與歷史紀錄；右側同步整理世界規則、核心衝突與探索目標。
+          </p>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-12">
+          <!-- Interactive Map Nodes -->
+          <div class="lg:col-span-7 rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4">
+              <span class="font-mono-code text-xs text-[#b5aea0]">JIJI & CENTRAL TAIWAN NODES</span>
+              <div id="worldNodeTabs" class="flex flex-wrap gap-2" role="tablist" aria-label="災區節點切換"></div>
+            </div>
+
+            <div class="relative overflow-hidden rounded-xl border border-[#e8e2d5]/10 bg-[#141517] p-5">
+              <svg viewBox="0 0 640 290" class="w-full" role="img" aria-label="集集災區互動節點地圖">
+                <!-- Contour lines -->
+                <path d="M0 70 Q170 30 320 85 T640 60" fill="none" stroke="#5b7c7a" stroke-opacity="0.22" />
+                <path d="M0 155 Q210 110 380 175 T640 140" fill="none" stroke="#5b7c7a" stroke-opacity="0.25" />
+                <path d="M0 240 Q190 215 360 250 T640 225" fill="none" stroke="#5b7c7a" stroke-opacity="0.2" />
+                <!-- Railway line -->
+                <path d="M40 210 L235 145 L395 110 L595 180" fill="none" stroke="#b5aea0" stroke-opacity="0.45" stroke-width="3" stroke-dasharray="10 6" />
+                <!-- Epicenter pulse -->
+                <circle cx="320" cy="145" r="46" fill="none" stroke="#a6533b" stroke-opacity="0.35" stroke-dasharray="4 6" />
+                <text x="320" y="205" text-anchor="middle" fill="#a6533b" font-size="11" font-family="JetBrains Mono">EPICENTER M7.3</text>
+              </svg>
+
+              <div id="worldNodeDetail" class="mt-4 rounded-xl border border-[#e8e2d5]/10 bg-[#232528]/75 p-5"></div>
+            </div>
+          </div>
+
+          <!-- World Rules, Conflict & Goal -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="reveal-item motion-card rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6">
+              <h3 class="font-serif-tc text-lg font-bold text-[#d4964a]">世界規則（Rules）</h3>
+              <ul class="mt-3 space-y-2.5 text-sm text-[#e8e2d5]/85">
+                <li class="flex gap-2.5"><span class="text-[#5b7c7a]">01</span><span>光束與聲音是線索：手電筒只照亮局部，廣播與餘震提示節奏。</span></li>
+                <li class="flex gap-2.5"><span class="text-[#5b7c7a]">02</span><span>記憶需主動觸發：點擊角色、斷裂鐵道或熱點才展開口述歷史。</span></li>
+                <li class="flex gap-2.5"><span class="text-[#5b7c7a]">03</span><span>克制與尊重：不以寫實血腥渲染災難，聚焦守望與重建。</span></li>
+              </ul>
+            </div>
+
+            <div class="reveal-item motion-card rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6">
+              <h3 class="font-serif-tc text-lg font-bold text-[#e39b85]">核心衝突（Conflict）</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-[#e8e2d5]/85">
+                在通訊中斷、建築受損與連續餘震的深夜，居民與志工必須在恐懼中辨識安全路線、安撫受困家屬，並守住彼此的訊息。
+              </p>
+            </div>
+
+            <div class="reveal-item motion-card rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6">
+              <h3 class="font-serif-tc text-lg font-bold text-[#5b7c7a]">故事目標（Goal）</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-[#e8e2d5]/85">
+                透過六幕捲動與 3D 場景探索，理解 921 當下的真實處境、社區互助精神與台灣防災記憶的延續。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 CHARACTERS SECTION -->
+    <section id="characters" class="border-b border-[#e8e2d5]/10 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal-item mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono-code text-xs tracking-widest text-[#d4964a]">03 / CHARACTER INTERACTION</p>
+            <h2 class="mt-2 font-serif-tc text-3xl font-bold text-[#e8e2d5] sm:text-4xl">
+              守夜人物誌
+            </h2>
+          </div>
+          <p class="max-w-xl text-sm text-[#b5aea0]">
+            切換四位插畫角色，調整情緒姿態（平靜／警戒／微光），查看背景故事與對話，並可一鍵跳轉至該角色關聯的 3D 場景。
+          </p>
+        </div>
+
+        <!-- Character Selector Tabs -->
+        <div id="charSelector" class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4" role="tablist" aria-label="角色切換"></div>
+
+        <!-- Active Character Stage (AnimatePresence-style swap) -->
+        <div id="charStage" class="animate-presence-swap rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6 sm:p-8"></div>
+      </div>
+    </section>
+
+    <!-- 04 STORY SECTION (6 ACTS + STICKY SIDEBAR) -->
+    <section id="story" class="border-b border-[#e8e2d5]/10 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <!-- Sticky Narrative Header -->
+          <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-24 space-y-5">
+              <p class="font-mono-code text-xs tracking-widest text-[#5b7c7a]">04 / SCROLL NARRATIVE</p>
+              <h2 class="font-serif-tc text-3xl font-bold text-[#e8e2d5] sm:text-4xl">
+                六幕・裂縫中的時間
+              </h2>
+              <p class="text-sm leading-relaxed text-[#b5aea0]">
+                隨著捲動逐步推進 1999 年 9 月 21 日的六個時間節點。右側章節採用 Scroll-Triggered 揭露與視差微幅位移，確保文字始終清晰易讀。
+              </p>
+              <div id="storyIndexList" class="space-y-2 border-l border-[#e8e2d5]/15 pl-4 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Six Acts Timeline -->
+          <div id="storyActsContainer" class="lg:col-span-8 space-y-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 EXPLORE 3D SECTION -->
+    <section id="explore" class="border-b border-[#e8e2d5]/10 py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal-item mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono-code text-xs tracking-widest text-[#d4964a]">05 / 3D DIORAMA EXPLORATION</p>
+            <h2 class="mt-2 font-serif-tc text-3xl font-bold text-[#e8e2d5] sm:text-4xl">
+              微縮場景探索
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-scene="station" class="scene-btn motion-btn rounded-lg border border-[#d4964a] bg-[#d4964a]/20 px-3.5 py-2 text-xs font-medium text-[#e8e2d5]">集集車站</button>
+            <button data-scene="square" class="scene-btn motion-btn rounded-lg border border-[#e8e2d5]/20 bg-[#232528] px-3.5 py-2 text-xs text-[#b5aea0] hover:text-[#e8e2d5]">避難廣場</button>
+            <button data-scene="tracks" class="scene-btn motion-btn rounded-lg border border-[#e8e2d5]/20 bg-[#232528] px-3.5 py-2 text-xs text-[#b5aea0] hover:text-[#e8e2d5]">斷裂鐵道</button>
+            <button id="fallbackToggleBtn" type="button" class="motion-btn rounded-lg border border-[#5b7c7a]/60 bg-[#5b7c7a]/15 px-3.5 py-2 text-xs text-[#e8e2d5]">
+              切換靜態插畫 Fallback
+            </button>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12">
+          <!-- 3D / Fallback Viewport -->
+          <div class="lg:col-span-8 rounded-2xl border border-[#e8e2d5]/15 bg-[#141517] overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e8e2d5]/10 bg-[#1b1d20] px-4 py-2.5 text-xs text-[#b5aea0]">
+              <span id="sceneStatusText">操作提示：拖曳旋轉視角 · 滾輪／按鈕縮放 · 點擊下方熱點查看歷史註解</span>
+              <div class="flex items-center gap-1.5">
+                <button id="zoomOutBtn" type="button" class="motion-btn rounded border border-[#e8e2d5]/20 px-2 py-0.5 text-[#e8e2d5]">-</button>
+                <button id="zoomResetBtn" type="button" class="motion-btn rounded border border-[#e8e2d5]/20 px-2 py-0.5 text-[#e8e2d5]">重設</button>
+                <button id="zoomInBtn" type="button" class="motion-btn rounded border border-[#e8e2d5]/20 px-2 py-0.5 text-[#e8e2d5]">+</button>
+              </div>
+            </div>
+
+            <div class="relative h-[380px] sm:h-[460px] w-full">
+              <div id="threeContainer" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+              <div id="fallbackContainer" class="hidden h-full w-full p-6 flex items-center justify-center bg-[#191b1e]">
+                <svg id="fallbackSvg" viewBox="0 0 640 340" class="max-h-full w-full rounded-xl border border-[#e8e2d5]/15 bg-[#141517]"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hotspots & Historical Notes -->
+          <div class="lg:col-span-4 flex flex-col justify-between rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6">
+            <div>
+              <p class="font-mono-code text-xs text-[#5b7c7a]">HISTORICAL HOTSPOTS</p>
+              <h3 id="sceneTitle" class="mt-1 font-serif-tc text-2xl font-bold text-[#e8e2d5]">集集車站</h3>
+              <p id="sceneSummary" class="mt-2 text-sm text-[#b5aea0]"></p>
+
+              <div id="hotspotButtons" class="mt-5 space-y-2.5"></div>
+            </div>
+
+            <div id="hotspotDetailCard" class="mt-6 rounded-xl border border-[#d4964a]/35 bg-[#141517] p-4">
+              <div class="font-mono-code text-[11px] text-[#d4964a]">SELECTED NOTE</div>
+              <div id="hotspotTitle" class="mt-1 font-serif-tc text-base font-semibold text-[#e8e2d5]">請選擇熱點</div>
+              <p id="hotspotDesc" class="mt-1.5 text-xs leading-relaxed text-[#e8e2d5]/80"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 ENDING SECTION -->
+    <section id="ending" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal-item rounded-3xl border border-[#e8e2d5]/15 bg-gradient-to-br from-[#1d2024] via-[#1b1d20] to-[#141517] p-8 sm:p-12">
+          <div class="max-w-3xl space-y-4">
+            <p class="font-mono-code text-xs tracking-widest text-[#d4964a]">06 / MEMORY & RESILIENCE</p>
+            <h2 class="font-serif-tc text-3xl font-bold text-[#e8e2d5] sm:text-4xl">
+              裂縫之外的微光：重建與防災記憶
+            </h2>
+            <p class="text-sm leading-relaxed text-[#e8e2d5]/85 sm:text-base">
+              0.47 秒的劇烈晃動改變了中台灣的地形，也催生了台灣現代建築法規、搜救動員與社區防災意識。記住那場深夜的守望，是為了在未來的每一次震動中，都能更快伸出雙手。
+            </p>
+          </div>
+
+          <div class="mt-8 grid gap-4 md:grid-cols-3">
+            <div class="rounded-xl border border-[#e8e2d5]/10 bg-[#141517]/80 p-5">
+              <div class="font-mono-code text-xs text-[#5b7c7a]">1999 – 2001</div>
+              <h3 class="mt-1 font-serif-tc text-base font-bold text-[#e8e2d5]">緊急安置與家園重建</h3>
+              <p class="mt-2 text-xs leading-relaxed text-[#b5aea0]">組合屋與社區營造並行，集集車站與鐵道逐步修復為文化地標。</p>
+            </div>
+            <div class="rounded-xl border border-[#e8e2d5]/10 bg-[#141517]/80 p-5">
+              <div class="font-mono-code text-xs text-[#d4964a]">防災行動要點</div>
+              <h3 class="mt-1 font-serif-tc text-base font-bold text-[#e8e2d5]">趴下、掩護、穩住</h3>
+              <p class="mt-2 text-xs leading-relaxed text-[#b5aea0]">平時固定高櫃、準備緊急避難包與家庭聯絡計畫，降低餘震風險。</p>
+            </div>
+            <div class="rounded-xl border border-[#e8e2d5]/10 bg-[#141517]/80 p-5">
+              <div class="font-mono-code text-xs text-[#e39b85]">記憶保存</div>
+              <h3 class="mt-1 font-serif-tc text-base font-bold text-[#e8e2d5]">口述史與教育轉譯</h3>
+              <p class="mt-2 text-xs leading-relaxed text-[#b5aea0]">以插畫與互動敘事降低創傷刺激，讓年輕世代理解歷史重量。</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <button id="replayBtn" type="button" class="motion-btn rounded-lg bg-[#d4964a] px-5 py-3 text-sm font-semibold text-[#141517] hover:bg-[#e1a65c]">
+              再次探索（回到 01:47）
+            </button>
+            <button id="aiLogToggleBtn" type="button" aria-expanded="false" class="motion-btn rounded-lg border border-[#e8e2d5]/25 bg-[#232528] px-5 py-3 text-sm text-[#e8e2d5] hover:border-[#5b7c7a]">
+              檢視 AI 協作歷程與驗收摘要
+            </button>
+          </div>
+
+          <!-- Collapsible AI Collaboration & Rubric Panel -->
+          <div id="aiLogPanel" class="hidden mt-6 rounded-2xl border border-[#5b7c7a]/40 bg-[#141517] p-6 text-xs leading-relaxed text-[#e8e2d5]/85">
+            <h3 class="font-serif-tc text-base font-bold text-[#5b7c7a]">AI 協作歷程與作業驗收摘要（week10hw.pdf 對照）</h3>
+            <div class="mt-3 grid gap-4 md:grid-cols-2">
+              <div>
+                <p class="font-semibold text-[#d4964a]">遞迴式生成紀錄</p>
+                <ul class="mt-1.5 list-disc pl-4 space-y-1 text-[#b5aea0]">
+                  <li>迭代 1：定案《零點四七的餘震》與克制復古插畫世界觀。</li>
+                  <li>迭代 2：建置六大區塊、世界規則與角色狀態機。</li>
+                  <li>迭代 3：獨立 Web Audio 音效開關與 Motion 捲動進度條。</li>
+                  <li>迭代 4：Three.js 微縮場景、熱點註解與靜態 Fallback 降級。</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-semibold text-[#d4964a]">分工與無障礙檢核</p>
+                <ul class="mt-1.5 list-disc pl-4 space-y-1 text-[#b5aea0]">
+                  <li>介面轉場與 3D 攝影機控制分離，不產生雙向拉扯。</li>
+                  <li>音效預設靜音且不遮擋文字；支援減少動態切換。</li>
+                  <li>響應式版面涵蓋桌機與行動裝置，避免水平捲動。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[#e8e2d5]/10 bg-[#111214] py-6 text-center text-xs text-[#b5aea0]">
+    零點四七的餘震（1999・集集記憶互動誌）｜React/HTML 單檔互動原型・符合 Motion 生態分工與無障礙規範
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. DATASET (World Nodes, Characters, 6 Acts, 3D Scenes)
+      // =========================================================
+      const WORLD_NODES = [
+        {
+          id: 'station',
+          label: '集集車站',
+          coords: [235, 145],
+          tag: '歷史地標・木造站體',
+          summary: '建於日治時期的檜木車站，在 921 主震中受損，隨後成為地方重建與記憶保存的重要象徵。',
+          detail: '站前廣場在深夜湧入避難居民，站務人員與志工以手電筒標示安全通道並統計物資。'
+        },
+        {
+          id: 'tracks',
+          label: '斷裂鐵道',
+          coords: [395, 110],
+          tag: '地質見證・集集線',
+          summary: '車籠埔斷層錯動使部分路段隆起與扭曲，直觀呈現大地能量的尺度。',
+          detail: '停駛初期仰賴徒步與接駁傳遞消息，提醒人們在餘震期間遠離邊坡與受損橋樑。'
+        },
+        {
+          id: 'square',
+          label: '臨時收容點',
+          coords: [595, 180],
+          tag: '社區守望・黎明集結',
+          summary: '學校操場與空地搭起帆布帳篷，鄰里共享收音機廣播、飲水與毛毯。',
+          detail: '清晨第一道光亮起時，黑板與紙牌成為尋人與報平安的資訊中心。'
+        }
+      ];
+
+      const CHARACTERS = [
+        {
+          id: 'alin',
+          name: '阿霖',
+          role: '返鄉青年・紀錄與導航',
+          sceneId: 'tracks',
+          stats: [
+            { label: '路線辨識', value: 88 },
+            { label: '冷靜度', value: 74 },
+            { label: '資訊彙整', value: 82 }
+          ],
+          backstory: '原本在都市工作的集集子弟，趁中秋前夕返鄉。停電後用父親留下的手電筒與筆記本記錄街區狀況，協助外地救援隊掌握巷弄寬度。',
+          moods: {
+            calm: { label: '平靜', posture: '微傾聽', quote: '「鐵軌還在，只是換了一種形狀提醒我們大地有多深。」', accent: '#5b7c7a' },
+            alert: { label: '警戒', posture: '舉燈照射', quote: '「先別靠進那面傾斜的磚牆，等餘震過去再走。」', accent: '#a6533b' },
+            hope: { label: '微光', posture: '記錄筆記', quote: '「這頁紙上的名字都對上了，天亮後就能寄出報平安。」', accent: '#d4964a' }
+          }
+        },
+        {
+          id: 'chen',
+          name: '陳伯',
+          role: '里長・社區守望者',
+          sceneId: 'square',
+          stats: [
+            { label: '社區熟悉度', value: 96 },
+            { label: '安撫能力', value: 90 },
+            { label: '體能耐力', value: 62 }
+          ],
+          backstory: '在集集住了大半輩子的里長，熟記每位獨居長輩的門牌。主震剛停就拿著銅鑼與名單逐戶確認，是廣場上最穩定的錨點。',
+          moods: {
+            calm: { label: '平靜', posture: '手扶名單', quote: '「大家先坐穩，水跟餅乾都在帆布箱底下。」', accent: '#5b7c7a' },
+            alert: { label: '警戒', posture: '吹哨示警', quote: '「餘震來了！雙手護頭，遠離電線！」', accent: '#a6533b' },
+            hope: { label: '微光', posture: '點亮汽燈', quote: '「老鄰居一個都沒少，這比什麼都重要。」', accent: '#d4964a' }
+          }
+        },
+        {
+          id: 'xiaoyun',
+          name: '小芸',
+          role: '受困家屬・記憶線索',
+          sceneId: 'station',
+          stats: [
+            { label: '觀察細膩度', value: 91 },
+            { label: '情緒張力', value: 85 },
+            { label: '聯絡協調', value: 70 }
+          ],
+          backstory: '在車站旁等待夜歸家人的年輕女孩，緊握著泛黃合照。她用最細微的聲音線索協助救難人員定位受困者的位置。',
+          moods: {
+            calm: { label: '平靜', posture: '握緊相片', quote: '「他出門前說會搭最後一班車回來……」', accent: '#5b7c7a' },
+            alert: { label: '警戒', posture: '側耳傾聽', quote: '「噓——剛才是不是有敲擊聲傳過來？」', accent: '#a6533b' },
+            hope: { label: '微光', posture: '揮動手電', quote: '「救難隊找到了！謝謝你們沒有放棄。」', accent: '#d4964a' }
+          }
+        },
+        {
+          id: 'zhou',
+          name: '周隊',
+          role: '救難志工・結構評估',
+          sceneId: 'station',
+          stats: [
+            { label: '風險評估', value: 94 },
+            { label: '救援經驗', value: 92 },
+            { label: '團隊協作', value: 89 }
+          ],
+          backstory: '連夜從外縣市馳援的民間搜救隊員，習慣先看裂縫走向再決定動線，教導居民如何用哨音節省體力。',
+          moods: {
+            calm: { label: '平靜', posture: '檢視圖面', quote: '「先標記危險區域，再建立乾淨的救援走廊。」', accent: '#5b7c7a' },
+            alert: { label: '警戒', posture: '手勢制止', quote: '「保持安靜三分鐘，我們要聽結構回音。」', accent: '#a6533b' },
+            hope: { label: '微光', posture: '交接物資', quote: '「第二梯隊已經進鎮了，撐住，我們在。」', accent: '#d4964a' }
+          }
+        }
+      ];
+
+      const STORY_ACTS = [
+        {
+          act: '第一幕',
+          time: '01:46・震前',
+          title: '晚夏的寧靜與未察覺的倒數',
+          body: '集集鎮在入秋的微風中沉睡，木造站體與街燈靜靜守著夜色。沒有人知道地底深處的應力已累積至臨界。',
+          effect: 'Scroll Reveal'
+        },
+        {
+          act: '第二幕',
+          time: '01:47・主震',
+          title: '零點四七秒的劇烈撕裂',
+          body: '低頻轟鳴從腳底升起，牆面龜裂、物品傾倒，時鐘停在 01:47。敘事在此放慢視覺裝飾，讓焦點回到生存與判斷。',
+          effect: 'Parallax Shift'
+        },
+        {
+          act: '第三幕',
+          time: '01:55・停電與餘震',
+          title: '黑暗中的光束與節制',
+          body: '電網中斷後，手電筒成為唯一的空間座標。每一次餘震都提醒眾人：冷靜比奔跑更能守住安全。',
+          effect: 'Scroll-Triggered'
+        },
+        {
+          act: '第四幕',
+          time: '02:30・尋人與呼救',
+          title: '瓦礫邊緣的姓名與哨音',
+          body: '鄰里不再分彼此，有人遞上毛毯、有人用粉筆在木板上寫下平安名單，微弱的訊號在夜裡串成網。',
+          effect: 'Staggered Reveal'
+        },
+        {
+          act: '第五幕',
+          time: '05:40・黎明集結',
+          title: '第一道灰白晨光',
+          body: '天色亮起，受損的輪廓變得清晰，卻也帶來互助的勇氣。臨時收容點開始運作，彼此確認仍在人間。',
+          effect: 'Sticky Progress'
+        },
+        {
+          act: '第六幕',
+          time: '之後・記憶與微光',
+          title: '把創傷轉化為守護',
+          body: '集集線重新通車、建築法規改寫。歷史不是停在 1999 年的碎片，而是每一次演練與提醒。',
+          effect: 'Fade & Anchor'
+        }
+      ];
+
+      const SCENES_3D = {
+        station: {
+          title: '集集車站微縮模型',
+          summary: '以檜木站體與前廣場為核心的復古模型，標示受損結構與避難動線。',
+          hotspots: [
+            { id: 'h1', label: '站體屋簷裂縫', desc: '主震造成部分屋瓦位移，後續修復保留了傳統木構比例與歷史標記。' },
+            { id: 'h2', label: '站前燈柱集結點', desc: '停電初期居民以殘存微光辨識方位，成為首批資訊交換處。' },
+            { id: 'h3', label: '月台安全緩衝區', desc: '提醒民眾遠離高聳立面與懸掛物，等待餘震趨緩。' }
+          ]
+        },
+        square: {
+          title: '避難廣場微縮模型',
+          summary: '呈現清晨帳篷分區、廣播站與鄰里互助動線的空間配置。',
+          hotspots: [
+            { id: 's1', label: '收音機與公告板', desc: '彙整失散家人與物資需求，降低謠言造成的二次恐慌。' },
+            { id: 's2', label: '飲水與急救站', desc: '志工分流傷患與慢性病用藥，維持基本照護秩序。' },
+            { id: 's3', label: '長輩守望帳篷', desc: '由里長與鄰居輪班照看，兼顧保暖與情緒支持。' }
+          ]
+        },
+        tracks: {
+          title: '斷裂鐵道微縮模型',
+          summary: '展示斷層錯動對軌道造成的落差與警示範圍。',
+          hotspots: [
+            { id: 't1', label: '軌道隆起段', desc: '地殼擠壓使鋼軌變形，成為地質教育中最具辨識度的現場。' },
+            { id: 't2', label: '邊坡警戒線', desc: '豪雨與餘震期間易發生落石，需嚴格封鎖與巡檢。' },
+            { id: 't3', label: '修復紀念里程', desc: '見證交通復建與地方文化觀光的轉型。' }
+          ]
+        }
+      };
+
+      // =========================================================
+      // 2. WEB AUDIO API AMBIENT SYNTHESIZER (Muted by default)
+      // =========================================================
+      class AmbientAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.isPlaying = false;
+        }
+
+        toggle() {
+          if (this.isPlaying) {
+            this.stop();
+            return false;
+          }
+          this.start();
+          return true;
+        }
+
+        start() {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!this.ctx) {
+              this.ctx = new AudioCtx();
+              this.masterGain = this.ctx.createGain();
+              this.masterGain.gain.value = 0.0001;
+              this.masterGain.connect(this.ctx.destination);
+
+              // Low-frequency tremor drone
+              const osc = this.ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.value = 46;
+              const oscGain = this.ctx.createGain();
+              oscGain.gain.value = 0.16;
+              osc.connect(oscGain);
+              oscGain.connect(this.masterGain);
+              osc.start();
+
+              // Filtered radio static noise
+              const bufferSize = this.ctx.sampleRate * 2;
+              const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+              const output = noiseBuffer.getChannelData(0);
+              for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+              }
+              const whiteNoise = this.ctx.createBufferSource();
+              whiteNoise.buffer = noiseBuffer;
+              whiteNoise.loop = true;
+
+              const bandpass = this.ctx.createBiquadFilter();
+              bandpass.type = 'bandpass';
+              bandpass.frequency.value = 1150;
+              bandpass.Q.value = 1.8;
+
+              const noiseGain = this.ctx.createGain();
+              noiseGain.gain.value = 0.035;
+
+              whiteNoise.connect(bandpass);
+              bandpass.connect(noiseGain);
+              noiseGain.connect(this.masterGain);
+              whiteNoise.start();
+            }
+
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(0.35, now, 0.4);
+            this.isPlaying = true;
+          } catch (err) {
+            console.warn('Web Audio unavailable:', err);
+            this.isPlaying = false;
+          }
+        }
+
+        stop() {
+          if (this.ctx && this.masterGain) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.setTargetAtTime(0.0001, now, 0.2);
+          }
+          this.isPlaying = false;
+        }
+      }
+
+      const audioEngine = new AmbientAudioEngine();
+
+      // =========================================================
+      // 3. UI RENDERING (World, Characters, Story, Ending)
+      // =========================================================
+      function createCharacterSvg(char, moodKey) {
+        const mood = char.moods[moodKey];
+        const postureOffset = moodKey === 'alert' ? -6 : moodKey === 'hope' ? -3 : 0;
+        return `
+          <svg viewBox="0 0 280 320" class="w-full max-w-[260px] mx-auto drop-shadow-xl" role="img" aria-label="${char.name}插畫">
+            <rect x="20" y="18" width="240" height="284" rx="18" fill="#141517" stroke="${mood.accent}" stroke-opacity="0.55" stroke-width="1.5" />
+            <circle cx="140" cy="118" r="56" fill="${mood.accent}" fill-opacity="0.14" />
+            <!-- Shoulders & Vintage Jacket -->
+            <path d="M58 ${284 + postureOffset} Q74 205 140 202 Q206 205 222 ${284 + postureOffset} Z" fill="#2b3033" stroke="#e8e2d5" stroke-opacity="0.35" stroke-width="2" />
+            <!-- Head -->
+            <circle cx="140" cy="${128 + postureOffset}" r="42" fill="#dfc9ab" stroke="#141517" stroke-width="2.5" />
+            <!-- Hair -->
+            <path d="M98 ${124 + postureOffset} Q102 74 142 76 Q184 78 182 ${124 + postureOffset} Q162 100 140 103 Q116 104 98 ${124 + postureOffset} Z" fill="#232528" />
+            <!-- Eyes & Expression -->
+            <circle cx="125" cy="${130 + postureOffset}" r="3.4" fill="#141517" />
+            <circle cx="155" cy="${130 + postureOffset}" r="3.4" fill="#141517" />
+            ${
+              moodKey === 'alert'
+                ? `<path d="M116 ${121 + postureOffset} L133 ${125 + postureOffset} M164 ${121 + postureOffset} L147 ${125 + postureOffset}" stroke="#141517" stroke-width="2.2" />
+                   <ellipse cx="140" cy="${147 + postureOffset}" rx="6" ry="4" fill="none" stroke="#141517" stroke-width="2" />`
+                : moodKey === 'hope'
+                  ? `<path d="M128 ${145 + postureOffset} Q140 ${154 + postureOffset} 152 ${145 + postureOffset}" fill="none" stroke="#141517" stroke-width="2.4" stroke-linecap="round" />`
+                  : `<line x1="130" y1="${147 + postureOffset}" x2="150" y2="${147 + postureOffset}" stroke="#141517" stroke-width="2.2" stroke-linecap="round" />`
+            }
+            <!-- Flashlight Beam Accent -->
+            <polygon points="214,230 256,192 256,268" fill="${mood.accent}" fill-opacity="0.22" />
+            <text x="140" y="295" text-anchor="middle" fill="#b5aea0" font-size="11" font-family="JetBrains Mono">MOOD · ${mood.label}</text>
+          </svg>
+        `;
+      }
+
+      let activeNodeId = WORLD_NODES[0].id;
+      function renderWorld() {
+        const tabsEl = document.getElementById('worldNodeTabs');
+        const detailEl = document.getElementById('worldNodeDetail');
+        const svgEl = document.querySelector('#world svg');
+
+        tabsEl.innerHTML = WORLD_NODES.map((n) => {
+          const active = n.id === activeNodeId;
+          return `<button type="button" data-node="${n.id}" class="world-tab motion-btn rounded-full px-3 py-1 text-xs ${
+            active ? 'bg-[#5b7c7a] text-[#141517] font-semibold' : 'bg-[#232528] text-[#b5aea0] hover:text-[#e8e2d5]'
+          }">${n.label}</button>`;
+        }).join('');
+
+        // Update SVG markers
+        svgEl.querySelectorAll('.node-marker').forEach((el) => el.remove());
+        WORLD_NODES.forEach((n) => {
+          const active = n.id === activeNodeId;
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'node-marker cursor-pointer');
+          g.setAttribute('transform', `translate(${n.coords[0]}, ${n.coords[1]})`);
+          g.innerHTML = `
+            <circle r="${active ? 14 : 9}" fill="${active ? '#d4964a' : '#5b7c7a'}" fill-opacity="0.35" />
+            <circle r="${active ? 7 : 5}" fill="${active ? '#d4964a' : '#e8e2d5'}" stroke="#141517" stroke-width="2" />
+            <text y="-16" text-anchor="middle" fill="#e8e2d5" font-size="12" font-weight="${active ? '700' : '400'}">${n.label}</text>
+          `;
+          g.addEventListener('click', () => {
+            activeNodeId = n.id;
+            renderWorld();
+          });
+          svgEl.appendChild(g);
+        });
+
+        const current = WORLD_NODES.find((n) => n.id === activeNodeId) || WORLD_NODES[0];
+        detailEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-serif-tc text-xl font-bold text-[#e8e2d5]">${current.label}</h3>
+            <span class="rounded bg-[#5b7c7a]/20 px-2.5 py-0.5 font-mono-code text-xs text-[#9ec0be]">${current.tag}</span>
+          </div>
+          <p class="mt-2 text-sm text-[#e8e2d5]/90">${current.summary}</p>
+          <p class="mt-2 text-xs leading-relaxed text-[#b5aea0]">${current.detail}</p>
+        `;
+
+        tabsEl.querySelectorAll('.world-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeNodeId = btn.dataset.node;
+            renderWorld();
+          });
+        });
+      }
+
+      let activeCharId = CHARACTERS[0].id;
+      let activeMoodKey = 'calm';
+      let backstoryExpanded = false;
+
+      function renderCharacters() {
+        const selectorEl = document.getElementById('charSelector');
+        const stageEl = document.getElementById('charStage');
+
+        selectorEl.innerHTML = CHARACTERS.map((c) => {
+          const isSelected = c.id === activeCharId;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${isSelected}"
+              data-char="${c.id}"
+              class="char-tab motion-card rounded-xl border p-4 text-left ${
+                isSelected ? 'border-[#d4964a] bg-[#232528]' : 'border-[#e8e2d5]/12 bg-[#1b1d20]'
+              }"
+            >
+              <div class="font-serif-tc text-base font-bold text-[#e8e2d5]">${c.name}</div>
+              <div class="mt-0.5 text-xs text-[#b5aea0]">${c.role}</div>
+            </button>
+          `;
+        }).join('');
+
+        const char = CHARACTERS.find((c) => c.id === activeCharId) || CHARACTERS[0];
+        const mood = char.moods[activeMoodKey] || char.moods.calm;
+
+        stageEl.classList.remove('animate-presence-swap');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('animate-presence-swap');
+
+        stageEl.innerHTML = `
+          <div class="grid items-center gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-4 space-y-4">
+              ${createCharacterSvg(char, activeMoodKey)}
+              <div class="flex justify-center gap-2" role="group" aria-label="角色表情狀態">
+                ${Object.entries(char.moods).map(([key, m]) => `
+                  <button
+                    type="button"
+                    data-mood="${key}"
+                    class="mood-btn motion-btn rounded-full border px-3 py-1 text-xs ${
+                      key === activeMoodKey ? 'border-[#d4964a] bg-[#d4964a] text-[#141517] font-semibold' : 'border-[#e8e2d5]/20 text-[#b5aea0] hover:text-[#e8e2d5]'
+                    }"
+                  >${m.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#e8e2d5]/10 pb-4">
+                <div>
+                  <h3 class="font-serif-tc text-2xl font-bold text-[#e8e2d5]">${char.name}</h3>
+                  <p class="text-sm text-[#5b7c7a]">${char.role} · 姿態：${mood.posture}</p>
+                </div>
+                <button
+                  type="button"
+                  id="jumpSceneFromCharBtn"
+                  data-target-scene="${char.sceneId}"
+                  class="motion-btn rounded-lg border border-[#d4964a]/50 bg-[#d4964a]/15 px-3.5 py-2 text-xs text-[#e8e2d5] hover:bg-[#d4964a]/25"
+                >
+                  連動探索：${SCENES_3D[char.sceneId].title.replace('微縮模型', '')} →
+                </button>
+              </div>
+
+              <!-- Dialogue Box -->
+              <blockquote class="rounded-xl border-l-4 border-[#d4964a] bg-[#141517] px-5 py-4 font-serif-tc text-base italic text-[#e8e2d5]">
+                ${mood.quote}
+              </blockquote>
+
+              <!-- Attributes -->
+              <div class="grid gap-3 sm:grid-cols-3">
+                ${char.stats.map((s) => `
+                  <div class="rounded-xl bg-[#141517] p-3.5">
+                    <div class="flex justify-between text-xs text-[#b5aea0]">
+                      <span>${s.label}</span>
+                      <span class="font-mono-code text-[#e8e2d5]">${s.value}</span>
+                    </div>
+                    <div class="mt-2 h-1.5 w-full rounded-full bg-[#232528] overflow-hidden">
+                      <div class="h-full rounded-full bg-[#5b7c7a]" style="width:${s.value}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Expandable Backstory -->
+              <div>
+                <button type="button" id="toggleBackstoryBtn" class="motion-btn text-xs font-medium text-[#d4964a] underline underline-offset-4">
+                  ${backstoryExpanded ? '收合角色背景故事 ▲' : '展開角色背景故事 ▼'}
+                </button>
+                ${backstoryExpanded ? `<p class="mt-2.5 rounded-xl bg-[#141517]/70 p-4 text-sm leading-relaxed text-[#e8e2d5]/85">${char.backstory}</p>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+
+        selectorEl.querySelectorAll('.char-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCharId = btn.dataset.char;
+            activeMoodKey = 'calm';
+            renderCharacters();
+          });
+        });
+
+        stageEl.querySelectorAll('.mood-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeMoodKey = btn.dataset.mood;
+            renderCharacters();
+          });
+        });
+
+        const toggleBackBtn = document.getElementById('toggleBackstoryBtn');
+        if (toggleBackBtn) {
+          toggleBackBtn.addEventListener('click', () => {
+            backstoryExpanded = !backstoryExpanded;
+            renderCharacters();
+          });
+        }
+
+        const jumpBtn = document.getElementById('jumpSceneFromCharBtn');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            switchScene(jumpBtn.dataset.targetScene);
+            document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+      }
+
+      function renderStory() {
+        const indexEl = document.getElementById('storyIndexList');
+        const containerEl = document.getElementById('storyActsContainer');
+
+        indexEl.innerHTML = STORY_ACTS.map((a, idx) => `
+          <a href="#act-${idx + 1}" class="block rounded px-2 py-1 text-[#b5aea0] hover:bg-[#232528] hover:text-[#e8e2d5]">
+            <span class="font-mono-code text-[#d4964a] mr-2">${a.time.split('・')[0]}</span>${a.act}
+          </a>
+        `).join('');
+
+        containerEl.innerHTML = STORY_ACTS.map((a, idx) => `
+          <article id="act-${idx + 1}" class="reveal-item motion-card rounded-2xl border border-[#e8e2d5]/15 bg-[#1b1d20] p-6 sm:p-7" data-parallax-speed="${(idx % 2 === 0 ? 1 : -1) * 6}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono-code text-xs text-[#d4964a]">${a.act} · ${a.time}</span>
+              <span class="rounded bg-[#232528] px-2.5 py-0.5 font-mono-code text-[11px] text-[#5b7c7a]">${a.effect}</span>
+            </div>
+            <h3 class="mt-2 font-serif-tc text-xl font-bold text-[#e8e2d5] sm:text-2xl">${a.title}</h3>
+            <p class="mt-3 text-sm leading-relaxed text-[#e8e2d5]/85">${a.body}</p>
+          </article>
+        `).join('');
+      }
+
+      // =========================================================
+      // 4. THREE.JS 3D DIORAMA + FALLBACK SVG
+      // =========================================================
+      let currentSceneKey = 'station';
+      let currentHotspotIdx = 0;
+      let useFallback = false;
+      let threeScene, threeCamera, threeRenderer, dioramaGroup;
+      let targetRotY = 0.55;
+      let targetRotX = 0.42;
+      let targetZoom = 12;
+      let isDragging = false;
+      let prevPointer = { x: 0, y: 0 };
+
+      function buildDioramaGeometry(key) {
+        if (!dioramaGroup) return;
+        while (dioramaGroup.children.length > 0) {
+          dioramaGroup.remove(dioramaGroup.children[0]);
+        }
+
+        // Base plinth
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: 0.85, metalness: 0.1 });
+        const base = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.5, 6.2), baseMat);
+        base.position.y = -0.25;
+        dioramaGroup.add(base);
+
+        const accentColor = key === 'station' ? 0xd4964a : key === 'square' ? 0x5b7c7a : 0xa6533b;
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x8d887e, roughness: 0.9 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.65 });
+
+        if (key === 'station') {
+          const building = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.8, 2.2), wallMat);
+          building.position.set(-0.6, 0.9, -0.4);
+          dioramaGroup.add(building);
+
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(3.2, 1.3, 4), roofMat);
+          roof.position.set(-0.6, 2.4, -0.4);
+          roof.rotation.y = Math.PI / 4;
+          dioramaGroup.add(roof);
+
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.12, 0.55), new THREE.MeshStandardMaterial({ color: 0x4b5256 }));
+          rail.position.set(0, 0.08, 2.1);
+          dioramaGroup.add(rail);
+        } else if (key === 'square') {
+          const offsets = [
+            [-2.2, 0.55, -1.2],
+            [0.4, 0.55, -1.0],
+            [2.4, 0.55, 0.6],
+            [-1.5, 0.55, 1.4]
+          ];
+          offsets.forEach(([x, y, z], i) => {
+            const tent = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.1, 4), i % 2 === 0 ? roofMat : wallMat);
+            tent.position.set(x, y, z);
+            tent.rotation.y = Math.PI / 4;
+            dioramaGroup.add(tent);
+          });
+        } else {
+          const segLeft = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 0.8), wallMat);
+          segLeft.position.set(-2.1, 0.2, 0);
+          segLeft.rotation.z = 0.08;
+          dioramaGroup.add(segLeft);
+
+          const segRight = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 0.8), roofMat);
+          segRight.position.set(2.1, 0.75, 0.25);
+          segRight.rotation.z = -0.14;
+          dioramaGroup.add(segRight);
+        }
+
+        // Hotspot beacons
+        const beaconMat = new THREE.MeshBasicMaterial({ color: 0xe8e2d5 });
+        [[-2.2, 1.6, 1.2], [0.2, 2.2, -0.5], [2.5, 1.5, 1.1]].forEach(([x, y, z]) => {
+          const pin = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), beaconMat);
+          pin.position.set(x, y, z);
+          dioramaGroup.add(pin);
+        });
+      }
+
+      function initThree() {
+        const container = document.getElementById('threeContainer');
+        if (!window.THREE || !container) {
+          setFallbackMode(true);
+          return;
+        }
+
+        try {
+          threeScene = new THREE.Scene();
+          threeScene.background = new THREE.Color(0x141517);
+
+          const width = container.clientWidth || 640;
+          const height = container.clientHeight || 420;
+          threeCamera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+          threeCamera.position.set(0, 5.5, targetZoom);
+
+          threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+          threeRenderer.setSize(width, height);
+          threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          container.innerHTML = '';
+          container.appendChild(threeRenderer.domElement);
+
+          const ambient = new THREE.AmbientLight(0xe8e2d5, 0.85);
+          threeScene.add(ambient);
+
+          const dirLight = new THREE.DirectionalLight(0xd4964a, 1.1);
+          dirLight.position.set(6, 10, 7);
+          threeScene.add(dirLight);
+
+          const rimLight = new THREE.DirectionalLight(0x5b7c7a, 0.65);
+          rimLight.position.set(-6, 4, -5);
+          threeScene.add(rimLight);
+
+          dioramaGroup = new THREE.Group();
+          threeScene.add(dioramaGroup);
+          buildDioramaGeometry(currentSceneKey);
+
+          // Pointer drag rotation (decoupled from scroll/Motion)
+          const dom = threeRenderer.domElement;
+          dom.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            prevPointer = { x: e.clientX, y: e.clientY };
+          });
+          window.addEventListener('pointerup', () => {
+            isDragging = false;
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - prevPointer.x;
+            const dy = e.clientY - prevPointer.y;
+            prevPointer = { x: e.clientX, y: e.clientY };
+            targetRotY += dx * 0.012;
+            targetRotX = Math.max(0.15, Math.min(1.15, targetRotX + dy * 0.01));
+          });
+          dom.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            targetZoom = Math.max(7.5, Math.min(18, targetZoom + e.deltaY * 0.01));
+          }, { passive: false });
+
+          window.addEventListener('resize', () => {
+            if (!threeRenderer || !threeCamera || !container) return;
+            const w = container.clientWidth || 640;
+            const h = container.clientHeight || 420;
+            threeCamera.aspect = w / h;
+            threeCamera.updateProjectionMatrix();
+            threeRenderer.setSize(w, h);
+          });
+
+          const animate = () => {
+            requestAnimationFrame(animate);
+            if (!dioramaGroup || !threeRenderer || !threeCamera) return;
+            const reduced = document.body.classList.contains('reduced-motion');
+            if (!isDragging && !reduced) {
+              targetRotY += 0.0022;
+            }
+            dioramaGroup.rotation.y += (targetRotY - dioramaGroup.rotation.y) * 0.08;
+            dioramaGroup.rotation.x += (targetRotX - dioramaGroup.rotation.x) * 0.08;
+            threeCamera.position.z += (targetZoom - threeCamera.position.z) * 0.08;
+            threeCamera.lookAt(0, 0.8, 0);
+            threeRenderer.render(threeScene, threeCamera);
+          };
+          animate();
+        } catch (err) {
+          console.warn('Three.js fallback triggered:', err);
+          setFallbackMode(true);
+        }
+      }
+
+      function renderFallbackSvg(key) {
+        const svg = document.getElementById('fallbackSvg');
+        const palette = key === 'station' ? '#d4964a' : key === 'square' ? '#5b7c7a' : '#a6533b';
+        svg.innerHTML = `
+          <rect x="60" y="240" width="520" height="24" rx="4" fill="#2b3033" />
+          <polygon points="180,145 320,75 460,145" fill="${palette}" fill-opacity="0.35" stroke="${palette}" stroke-width="2" />
+          <rect x="200" y="145" width="240" height="95" fill="#232528" stroke="#e8e2d5" stroke-opacity="0.3" />
+          <line x1="40" y1="286" x2="600" y2="286" stroke="#b5aea0" stroke-dasharray="12 8" />
+          <text x="320" y="50" text-anchor="middle" fill="#e8e2d5" font-size="16" font-family="Noto Serif TC">${SCENES_3D[key].title}（靜態插畫 Fallback）</text>
+        `;
+      }
+
+      function setFallbackMode(flag) {
+        useFallback = flag;
+        document.getElementById('threeContainer').classList.toggle('hidden', useFallback);
+        document.getElementById('fallbackContainer').classList.toggle('hidden', !useFallback);
+        document.getElementById('fallbackToggleBtn').textContent = useFallback ? '切回 3D 模型' : '切換靜態插畫 Fallback';
+        if (useFallback) renderFallbackSvg(currentSceneKey);
+      }
+
+      function renderScenePanel() {
+        const data = SCENES_3D[currentSceneKey];
+        document.getElementById('sceneTitle').textContent = data.title;
+        document.getElementById('sceneSummary').textContent = data.summary;
+
+        const buttonsEl = document.getElementById('hotspotButtons');
+        buttonsEl.innerHTML = data.hotspots.map((h, i) => `
+          <button
+            type="button"
+            data-hs="${i}"
+            class="hs-btn motion-btn w-full rounded-xl border px-4 py-3 text-left text-xs ${
+              i === currentHotspotIdx ? 'border-[#d4964a] bg-[#232528] text-[#e8e2d5]' : 'border-[#e8e2d5]/12 bg-[#141517] text-[#b5aea0] hover:text-[#e8e2d5]'
+            }"
+          >
+            <span class="font-mono-code text-[#d4964a] mr-2">0${i + 1}</span>${h.label}
+          </button>
+        `).join('');
+
+        const activeHs = data.hotspots[currentHotspotIdx] || data.hotspots[0];
+        document.getElementById('hotspotTitle').textContent = activeHs.label;
+        document.getElementById('hotspotDesc').textContent = activeHs.desc;
+
+        buttonsEl.querySelectorAll('.hs-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentHotspotIdx = Number(btn.dataset.hs);
+            renderScenePanel();
+          });
+        });
+
+        document.querySelectorAll('.scene-btn').forEach((btn) => {
+          const isActive = btn.dataset.scene === currentSceneKey;
+          btn.className = `scene-btn motion-btn rounded-lg border px-3.5 py-2 text-xs ${
+            isActive
+              ? 'border-[#d4964a] bg-[#d4964a]/20 font-medium text-[#e8e2d5]'
+              : 'border-[#e8e2d5]/20 bg-[#232528] text-[#b5aea0] hover:text-[#e8e2d5]'
+          }`;
+        });
+      }
+
+      function switchScene(key) {
+        if (!SCENES_3D[key]) return;
+        currentSceneKey = key;
+        currentHotspotIdx = 0;
+        buildDioramaGeometry(key);
+        if (useFallback) renderFallbackSvg(key);
+        renderScenePanel();
+      }
+
+      // =========================================================
+      // 5. SCROLL PROGRESS, TORCH & OBSERVER BINDINGS
+      // =========================================================
+      function bindGlobalInteractions() {
+        // Torch beam in Hero
+        const hero = document.getElementById('hero');
+        const torchOverlay = document.getElementById('torchOverlay');
+        hero.addEventListener('pointermove', (e) => {
+          const rect = hero.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          torchOverlay.style.setProperty('--torch-x', `${x.toFixed(1)}%`);
+          torchOverlay.style.setProperty('--torch-y', `${y.toFixed(1)}%`);
+        });
+
+        // Scroll progress bar
+        const progressBar = document.getElementById('scrollProgressBar');
+        window.addEventListener('scroll', () => {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+          progressBar.style.width = `${Math.min(100, Math.max(0, ratio))}%`;
+        }, { passive: true });
+
+        // IntersectionObserver for Scroll-Triggered reveal
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            }
+          });
+        }, { threshold: 0.14 });
+        document.querySelectorAll('.reveal-item').forEach((el) => observer.observe(el));
+
+        // Audio button
+        const audioBtn = document.getElementById('audioToggleBtn');
+        audioBtn.addEventListener('click', () => {
+          const active = audioEngine.toggle();
+          audioBtn.setAttribute('aria-pressed', String(active));
+          document.getElementById('audioLabel').textContent = active ? '環境音：播放中' : '環境音：靜音';
+          document.getElementById('audioDot').className = `h-1.5 w-1.5 rounded-full ${active ? 'bg-[#d4964a]' : 'bg-[#b5aea0]'}`;
+        });
+
+        // Reduced motion button
+        const motionBtn = document.getElementById('motionToggleBtn');
+        motionBtn.addEventListener('click', () => {
+          const isReduced = document.body.classList.toggle('reduced-motion');
+          motionBtn.setAttribute('aria-pressed', String(isReduced));
+          document.getElementById('motionLabel').textContent = isReduced ? '動態：減少' : '動態：完整';
+        });
+
+        // 3D Controls
+        document.querySelectorAll('.scene-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchScene(btn.dataset.scene));
+        });
+        document.getElementById('fallbackToggleBtn').addEventListener('click', () => setFallbackMode(!useFallback));
+        document.getElementById('zoomInBtn').addEventListener('click', () => { targetZoom = Math.max(7.5, targetZoom - 1.5); });
+        document.getElementById('zoomOutBtn').addEventListener('click', () => { targetZoom = Math.min(18, targetZoom + 1.5); });
+        document.getElementById('zoomResetBtn').addEventListener('click', () => { targetZoom = 12; targetRotY = 0.55; targetRotX = 0.42; });
+
+        // Ending controls
+        document.getElementById('replayBtn').addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: document.body.classList.contains('reduced-motion') ? 'auto' : 'smooth' });
+        });
+        const aiLogBtn = document.getElementById('aiLogToggleBtn');
+        const aiLogPanel = document.getElementById('aiLogPanel');
+        aiLogBtn.addEventListener('click', () => {
+          const hidden = aiLogPanel.classList.toggle('hidden');
+          aiLogBtn.setAttribute('aria-expanded', String(!hidden));
+        });
+      }
+
+      // Initialize
+      renderWorld();
+      renderCharacters();
+      renderStory();
+      renderScenePanel();
+      bindGlobalInteractions();
+      initThree();
+    })();
+  </script>
+</body>
+</html>
